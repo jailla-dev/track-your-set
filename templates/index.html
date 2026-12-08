@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="title-row">
+  <h1 class="month-title">{{ month_label }}</h1>
+  <form method="get" class="month-pick">
+    <label class="sr">Month</label>
+    <select name="month" onchange="this.form.submit()" aria-label="Choose month">
+      <option value="all" {{ 'selected' if month == 'all' }}>All time</option>
+      {% for value, label in month_options %}
+        <option value="{{ value }}" {{ 'selected' if value == month }}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+  </form>
+</div>
+
+<section class="stats">
+  <div class="box stat">
+    <span class="label">Income</span>
+    <span class="num">{{ income|money }}</span>
+    <span class="hint">Money that came in.</span>
+  </div>
+  <div class="box stat">
+    <span class="label">Expenses</span>
+    <span class="num">{{ expenses|money }}</span>
+    <span class="hint">Money you spent on your work.</span>
+  </div>
+  <div class="box stat stat-net">
+    <span class="label">Net profit</span>
+    <span class="num {{ 'neg' if net < 0 }}">{{ net|money }}</span>
+    <span class="hint">What you actually kept: income minus expenses.</span>
+  </div>
+  <div class="box stat stat-tax">
+    <span class="label">Set aside for taxes</span>
+    <span class="num">{{ tax_stash|money }}</span>
+    <span class="hint">Self-employed? No one takes taxes out for you. Keep about {{ tax_rate }}% of your profit untouched. Estimate only. <a class="link" href="{{ url_for('learn') }}">Why?</a></span>
+  </div>
+</section>
+
+<section class="groups">
+  <div class="box group group-income">
+    <div class="box-head">
+      <h2>Income</h2>
+      <span class="group-total">{{ income|money }}</span>
+    </div>
+    {% if income_entries %}
+    <ul class="rows">
+      {% for e in income_entries %}
+      <li class="row">
+        <div class="row-main">
+          <strong>{{ e['category'] }}</strong>
+          <span class="note">{{ e['date'] }}{% if e['note'] %}, {{ e['note'] }}{% endif %}</span>
+        </div>
+        <div class="row-amt amt-income">+{{ e['amount']|money }}</div>
+        <div class="row-actions">
+          <a class="link" href="{{ url_for('edit', entry_id=e['id']) }}">Edit</a>
+          <form method="post" action="{{ url_for('delete', entry_id=e['id']) }}" onsubmit="return confirm('Delete this entry?');">
+            <button class="link link-danger" type="submit">Delete</button>
+          </form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty">
+      <p><strong>No motion yet.</strong></p>
+      <p>No income here. Add your first bag.</p>
+      <a class="btn btn-gold" href="{{ url_for('add', type='income') }}">Add income</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="box group group-expense">
+    <div class="box-head">
+      <h2>Expenses</h2>
+      <span class="group-total">{{ expenses|money }}</span>
+    </div>
+    {% if expense_entries %}
+    <ul class="rows">
+      {% for e in expense_entries %}
+      <li class="row">
+        <div class="row-main">
+          <strong>{{ e['category'] }}</strong>
+          <span class="note">{{ e['date'] }}{% if e['note'] %}, {{ e['note'] }}{% endif %}</span>
+        </div>
+        <div class="row-amt amt-expense">-{{ e['amount']|money }}</div>
+        <div class="row-actions">
+          <a class="link" href="{{ url_for('edit', entry_id=e['id']) }}">Edit</a>
+          <form method="post" action="{{ url_for('delete', entry_id=e['id']) }}" onsubmit="return confirm('Delete this entry?');">
+            <button class="link link-danger" type="submit">Delete</button>
+          </form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty">
+      <p><strong>Nothing spent yet.</strong></p>
+      <p>Log what you spend on your work so your profit stays real.</p>
+      <a class="btn" href="{{ url_for('add', type='expense') }}">Add expense</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="grid-2">
+  <div class="box">
+    <div class="box-head">
+      <h2>Monthly goal</h2>
+      <form method="post" action="{{ url_for('set_goal') }}" class="goal-form">
+        <input type="number" name="goal" min="1" step="1" value="{{ goal|int }}" aria-label="Monthly goal in dollars">
+        <button class="btn btn-small" type="submit">Set goal</button>
+      </form>
+    </div>
+    <div class="bar" role="progressbar" aria-valuenow="{{ goal_pct }}" aria-valuemin="0" aria-valuemax="100">
+      <div class="bar-fill" style="width: {{ goal_pct }}%"></div>
+    </div>
+    <p class="goal-text">
+      {% if goal_pct >= 100 %}
+        <strong>We got the bag!</strong> You hit your goal. I did it!
+      {% elif income == 0 %}
+        No bag yet. Add your first income to start the bar.
+      {% else %}
+        {{ income|money }} of {{ goal|money }} ({{ goal_pct }}%). Keep going.
+      {% endif %}
+    </p>
+  </div>
+
+  <div class="box">
+    <h2>Biggest earner</h2>
+    {% if top %}
+      <p class="top-name">{{ top['category'] }}</p>
+      <p class="goal-text">{{ top['total']|money }} this period. That's the one.</p>
+    {% else %}
+      <p class="goal-text">Nothing to crown yet. Log some income.</p>
+    {% endif %}
+  </div>
+</section>
+
+<details class="box filter-box" {{ 'open' if category }}>
+  <summary>Filter by category</summary>
+  <form method="get" class="filter-row">
+    <input type="hidden" name="month" value="{{ month }}">
+    <select name="category" onchange="this.form.submit()" aria-label="Filter by category">
+      <option value="">All categories</option>
+      {% for c in all_categories %}
+        <option value="{{ c }}" {{ 'selected' if c == category }}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <a class="link" href="{{ url_for('index', month=month) }}">Clear filter</a>
+    <a class="link" href="{{ url_for('export_csv') }}">Export all to CSV</a>
+  </form>
+</details>
+
+<a class="fab" href="{{ url_for('add') }}" aria-label="Add entry">+</a>
+{% endblock %}

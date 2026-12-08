@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="box learn">
+  <h1>Self-employed 101</h1>
+  <p class="lead">Short answers for creatives who get paid without a paycheck. This is general info, not tax advice.</p>
+
+  <h2>Income</h2>
+  <p>All the money you earn from your work before you subtract anything: brand deals, tips, merch, show money, client payments. It counts even when it arrives through Cash App, Venmo, or PayPal.</p>
+
+  <h2>Expense</h2>
+  <p>Money you spend to run your creative work, like gear, software, studio time, photoshoots, and ads. Many work expenses lower the amount you get taxed on, but only if you kept a record. That's what logging them here is for. A tax pro can tell you which ones count for you.</p>
+
+  <h2>Net profit</h2>
+  <p>Income minus expenses. It's what you actually kept. Make $2,000 and spend $500, and your net profit is $1,500. Taxes are generally figured on this number, not on everything that came in.</p>
+
+  <h2>Set aside for taxes</h2>
+  <p>At a regular job, your employer takes taxes out of every paycheck. When you're self-employed, no one does that, so you get the full amount and still owe taxes later. If you spend it all, the bill can catch you off guard. This number is a reminder of how much to leave untouched. The app uses {{ tax_rate }}% of your net profit as a rough estimate, and your real amount depends on your income and where you live.</p>
+
+  <h2>Self-employment tax</h2>
+  <p>On top of regular income tax, self-employed people in the US pay Social Security and Medicare tax themselves, about 15.3% of their net earnings. A regular employer splits that with you. That's one reason the set-aside number isn't tiny.</p>
+
+  <h2>Quarterly taxes</h2>
+  <p>In the US, self-employed people usually pay estimated taxes about every three months instead of once a year. Knowing your profit as you go makes those payments easier. Check irs.gov for the current dates.</p>
+
+  <h2>1099 forms</h2>
+  <p>Some clients and platforms send a 1099 form that reports what they paid you. Plenty of money never comes with one, and you still owe tax on it. Your own records are what count.</p>
+
+  <p><a class="btn btn-gold" href="{{ url_for('index') }}">Back to my set</a></p>
+</section>
+{% endblock %}
