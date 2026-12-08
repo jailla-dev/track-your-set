@@ -49,4 +49,4 @@ Python, Flask, SQLite (data saves to a local `tys.db` file), HTML/CSS (Jinja tem
 ## Credits
 - Flask (https://flask.palletsprojects.com/), BSD license
 - Fonts: Cormorant Garamond and DM Sans via Google Fonts
-- AI assistance: Claude (Anthropic) helped write and explain the code. See the final report.
+- AI assistance: Claude (Anthropic) helped finalize code. See the final report.
